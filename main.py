@@ -1,7 +1,8 @@
 from machine import ADC, Pin, RTC
 from lcd1602 import LCD
-from config import WLAN_SSID, WLAN_PASS
+from config import WLAN_SSID, WLAN_PASS, MQTT_BROKER, MQTT_PORT, MQTT_TOPIC
 import network
+from umqtt.simple import MQTTClient
 import ntptime
 import math
 import time
@@ -32,8 +33,12 @@ STOPIEN = chr(223)
 def wlan_verbinden(ssid, passwort, timeout=15):
     wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
+    if wlan.isconnected():
+        return wlan
+    wlan.disconnect()
     wlan.connect(ssid, passwort)
-
+    
+    
     lcd.clear()
     lcd.putstr("WLAN verbinden")
     punkte = 0
