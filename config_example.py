@@ -1,2 +1,5 @@
 WLAN_SSID = "DEIN_WLAN_NAME"
 WLAN_PASS = "DEIN_PASSWORT"
+MQTT_BROKER = "test.mosquitto.org"
+MQTT_PORT = 1883
+MQTT_TOPIC = b"DEINE_NAME/temperature"
