@@ -66,8 +66,22 @@ def zeit_synchronisieren():
         return True
     except OSError:
         return False
+    
+
+# --- MQTT verbinden ---
+def mqtt_verbinden():
+    try:
+        client = MQTTClient(b"esp32-dariol", MQTT_BROKER, port=MQTT_PORT, keepalive=600)
+        client.connect()
+        print("MQTT verbunden:", MQTT_BROKER)
+        return client
+    except OSError as e:
+        print("MQTT-Fehler:", e)
+        return None
+    
 
 wlan = wlan_verbinden(WLAN_SSID, WLAN_PASS)
+mqtt = None
 lcd.clear()
 if wlan:
     ip = wlan.ifconfig()[0]
@@ -79,6 +93,7 @@ if wlan:
         print("Zeit synchronisiert:", time.localtime())
     else:
         print("NTP-Fehler")
+    mqtt = mqtt_verbinden()
 else:
     lcd.putstr("Kein WLAN!")
     lcd.move_to(0, 1)
@@ -88,6 +103,7 @@ time.sleep(3)
 
 # --- Hauptprogramm ---
 lcd.clear()
+letzte_sendung = 0
 
 while True:
     z = time.localtime()
@@ -102,4 +118,9 @@ while True:
         tekst = "Temp: {:.1f}{}C".format(t, STOPIEN)
         lcd.putstr("{:<16}".format(tekst))
     print(t)
+    if mqtt and t is not None and time.time() - letzte_sendung >= 30:
+        nachricht = "{:.1f}".format(t).encode()
+        mqtt.publish(MQTT_TOPIC, nachricht)
+        print("gesendet:", nachricht)
+        letzte_sendung = time.time()
     time.sleep(1)
